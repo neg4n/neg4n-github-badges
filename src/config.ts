@@ -57,7 +57,7 @@ export function resolveBaseUrl(overridden?: string): string {
     return DEFAULT_BASE_URL
   }
 
-  return overridden.replace(/\/$/, '') || DEFAULT_BASE_URL
+  return overridden.replace(/\/$/u, '') || DEFAULT_BASE_URL
 }
 
 export function resolveBadgeStyle(style?: BadgeStyle): BadgeStyle {

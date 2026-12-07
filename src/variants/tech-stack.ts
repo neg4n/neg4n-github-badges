@@ -3,7 +3,7 @@ import { buildAsset } from '../helpers.js'
 import type { BadgeAsset, BadgeErrorContext, BadgeStyle, ThemeKey, ThemePreset } from '../types.js'
 import { applyVariantContext, buildStaticPath, buildTechHrefFallback } from '../utils.js'
 
-export type TechStackBadgeOptions = {
+export interface TechStackBadgeOptions {
   name: string
   label?: string
   message?: string
@@ -55,11 +55,11 @@ export function buildTechStackBadge(options: TechStackBadgeOptions): BadgeAsset 
     href,
     label,
     message,
-    ...(options.logo !== undefined ? { logo: options.logo } : {}),
-    ...(options.style !== undefined ? { style: options.style } : {}),
-    ...(options.baseTheme !== undefined ? { baseTheme: options.baseTheme } : {}),
-    ...(options.extraQuery !== undefined ? { extraQuery: options.extraQuery } : {}),
-    ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
-    ...(options.themePresets !== undefined ? { themePresets: options.themePresets } : {}),
+    ...(options.logo === undefined ? {} : { logo: options.logo }),
+    ...(options.style === undefined ? {} : { style: options.style }),
+    ...(options.baseTheme === undefined ? {} : { baseTheme: options.baseTheme }),
+    ...(options.extraQuery === undefined ? {} : { extraQuery: options.extraQuery }),
+    ...(options.baseUrl === undefined ? {} : { baseUrl: options.baseUrl }),
+    ...(options.themePresets === undefined ? {} : { themePresets: options.themePresets }),
   })
 }

@@ -7,7 +7,7 @@ import {
   buildTechStackBadge,
 } from '../src/index.js'
 
-describe('buildNpmDownloadsBadge', () => {
+describe(buildNpmDownloadsBadge, () => {
   it('builds a badge with default settings', () => {
     const asset = buildNpmDownloadsBadge({ packageName: 'react' })
     console.log(asset)
@@ -25,7 +25,7 @@ describe('buildNpmDownloadsBadge', () => {
   })
 })
 
-describe('buildGithubLicenseBadge', () => {
+describe(buildGithubLicenseBadge, () => {
   it('composes badge data for a repository', () => {
     const asset = buildGithubLicenseBadge({ repository: 'foo/bar' })
     console.log(asset)
@@ -40,7 +40,7 @@ describe('buildGithubLicenseBadge', () => {
   })
 })
 
-describe('buildStaticBadge', () => {
+describe(buildStaticBadge, () => {
   it('builds a badge from label and message', () => {
     const asset = buildStaticBadge({ label: 'tests', message: 'passing' })
     console.log(asset)
@@ -55,7 +55,7 @@ describe('buildStaticBadge', () => {
   })
 })
 
-describe('buildTechStackBadge', () => {
+describe(buildTechStackBadge, () => {
   it('defaults message to the technology name', () => {
     const asset = buildTechStackBadge({ name: 'Astro' })
 

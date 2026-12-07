@@ -3,7 +3,7 @@ import { buildAsset } from '../helpers.js'
 import type { BadgeAsset, BadgeErrorContext, BadgeStyle, ThemeKey, ThemePreset } from '../types.js'
 import { applyVariantContext, buildStaticPath } from '../utils.js'
 
-export type StaticBadgeOptions = {
+export interface StaticBadgeOptions {
   label: string
   message?: string
   alt?: string
@@ -56,11 +56,11 @@ export function buildStaticBadge(options: StaticBadgeOptions): BadgeAsset {
     href,
     label: trimmedLabel,
     ...(trimmedMessage ? { message: trimmedMessage } : {}),
-    ...(options.logo !== undefined ? { logo: options.logo } : {}),
-    ...(options.style !== undefined ? { style: options.style } : {}),
-    ...(options.baseTheme !== undefined ? { baseTheme: options.baseTheme } : {}),
-    ...(options.extraQuery !== undefined ? { extraQuery: options.extraQuery } : {}),
-    ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
-    ...(options.themePresets !== undefined ? { themePresets: options.themePresets } : {}),
+    ...(options.logo === undefined ? {} : { logo: options.logo }),
+    ...(options.style === undefined ? {} : { style: options.style }),
+    ...(options.baseTheme === undefined ? {} : { baseTheme: options.baseTheme }),
+    ...(options.extraQuery === undefined ? {} : { extraQuery: options.extraQuery }),
+    ...(options.baseUrl === undefined ? {} : { baseUrl: options.baseUrl }),
+    ...(options.themePresets === undefined ? {} : { themePresets: options.themePresets }),
   })
 }

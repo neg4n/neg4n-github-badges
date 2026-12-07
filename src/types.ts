@@ -8,7 +8,7 @@ export const SUPPORTED_BADGE_STYLES = [
 
 export type BadgeStyle = (typeof SUPPORTED_BADGE_STYLES)[number]
 
-export type ThemePreset = {
+export interface ThemePreset {
   color: string
   labelColor: string
   logoColor: string
@@ -19,9 +19,9 @@ export type ThemePresetMap = Record<string, ThemePreset> & {
   light: ThemePreset
 }
 
-export type ThemeKey = 'dark' | 'light' | (string & {})
+export type ThemeKey = 'dark' | 'light' | (string & Record<never, never>)
 
-export type BadgeAsset = {
+export interface BadgeAsset {
   alt: string
   href: string
   src: string
@@ -29,7 +29,7 @@ export type BadgeAsset = {
   srcLight: string
 }
 
-export type BadgeContextOverrides = {
+export interface BadgeContextOverrides {
   baseUrl?: string
   themePresets?: Partial<Record<string, ThemePreset>>
 }
@@ -41,7 +41,7 @@ export type BadgeConfig = BadgeContextOverrides & {
   defaultTheme: ThemeKey
 }
 
-export type BadgeErrorContext = {
+export interface BadgeErrorContext {
   rowId?: string | number
   variant?: string
   details?: Record<string, unknown>
@@ -51,4 +51,4 @@ export type BadgeGenerationStatus =
   | 'INVALID_INPUT'
   | 'UNSUPPORTED_VARIANT'
   | 'CONFIGURATION_ERROR'
-  | (string & {})
+  | (string & Record<never, never>)

@@ -34,7 +34,7 @@ export type BuildAssetOptions = BuildShieldsUrlsOptions &
     baseTheme?: ThemeKey
   }
 
-type ResolvedConfig = {
+interface ResolvedConfig {
   baseUrl: string
   themePresets: ThemePresetMap
 }
@@ -42,7 +42,7 @@ type ResolvedConfig = {
 const badgePathSchema = z
   .string()
   .trim()
-  .transform(value => value.replace(/^\/+/, ''))
+  .transform(value => value.replace(/^\/+/u, ''))
   .refine(value => value.length > 0, {
     message: 'Badge path cannot be empty.',
   })
@@ -175,12 +175,14 @@ export function buildAsset(options: BuildAssetOptions): BadgeAsset {
 
   const baseTheme = resolveTheme(options.baseTheme, resolvedConfig.themePresets)
 
-  const src =
-    baseTheme === 'dark'
-      ? srcDark
-      : baseTheme === 'light'
-        ? srcLight
-        : composeWithResolved(createComposeOptions(options, style, baseTheme), resolvedConfig)
+  let src: string
+  if (baseTheme === 'dark') {
+    src = srcDark
+  } else if (baseTheme === 'light') {
+    src = srcLight
+  } else {
+    src = composeWithResolved(createComposeOptions(options, style, baseTheme), resolvedConfig)
+  }
 
   return {
     alt: options.alt,

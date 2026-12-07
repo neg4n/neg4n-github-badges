@@ -3,7 +3,7 @@ import { buildAsset } from '../helpers.js'
 import type { BadgeAsset, BadgeErrorContext, BadgeStyle, ThemeKey, ThemePreset } from '../types.js'
 import { applyVariantContext, parseGithubRepository } from '../utils.js'
 
-export type GithubLicenseBadgeOptions = {
+export interface GithubLicenseBadgeOptions {
   repository: string
   alt?: string
   href?: string
@@ -56,11 +56,11 @@ export function buildGithubLicenseBadge(options: GithubLicenseBadgeOptions): Bad
     href,
     label: options.label ?? 'license',
     logo: options.logo ?? 'github',
-    ...(options.message !== undefined ? { message: options.message } : {}),
-    ...(options.style !== undefined ? { style: options.style } : {}),
-    ...(options.baseTheme !== undefined ? { baseTheme: options.baseTheme } : {}),
-    ...(options.extraQuery !== undefined ? { extraQuery: options.extraQuery } : {}),
-    ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
-    ...(options.themePresets !== undefined ? { themePresets: options.themePresets } : {}),
+    ...(options.message === undefined ? {} : { message: options.message }),
+    ...(options.style === undefined ? {} : { style: options.style }),
+    ...(options.baseTheme === undefined ? {} : { baseTheme: options.baseTheme }),
+    ...(options.extraQuery === undefined ? {} : { extraQuery: options.extraQuery }),
+    ...(options.baseUrl === undefined ? {} : { baseUrl: options.baseUrl }),
+    ...(options.themePresets === undefined ? {} : { themePresets: options.themePresets }),
   })
 }
