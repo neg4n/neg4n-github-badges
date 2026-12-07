@@ -9,9 +9,9 @@ const DEFAULT_PERIOD_MAP = {
 
 type DefaultPeriod = keyof typeof DEFAULT_PERIOD_MAP
 
-export type NpmDownloadsPeriod = DefaultPeriod | (string & {})
+export type NpmDownloadsPeriod = DefaultPeriod | (string & Record<never, never>)
 
-export type NpmDownloadsBadgeOptions = {
+export interface NpmDownloadsBadgeOptions {
   packageName: string
   period?: NpmDownloadsPeriod
   alt?: string
@@ -78,13 +78,13 @@ export function buildNpmDownloadsBadge(options: NpmDownloadsBadgeOptions): Badge
     path,
     alt,
     href,
-    ...(options.label !== undefined ? { label: options.label } : {}),
-    ...(options.message !== undefined ? { message: options.message } : {}),
-    ...(options.logo !== undefined ? { logo: options.logo } : {}),
-    ...(options.style !== undefined ? { style: options.style } : {}),
-    ...(options.baseTheme !== undefined ? { baseTheme: options.baseTheme } : {}),
-    ...(options.extraQuery !== undefined ? { extraQuery: options.extraQuery } : {}),
-    ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
-    ...(options.themePresets !== undefined ? { themePresets: options.themePresets } : {}),
+    ...(options.label === undefined ? {} : { label: options.label }),
+    ...(options.message === undefined ? {} : { message: options.message }),
+    ...(options.logo === undefined ? {} : { logo: options.logo }),
+    ...(options.style === undefined ? {} : { style: options.style }),
+    ...(options.baseTheme === undefined ? {} : { baseTheme: options.baseTheme }),
+    ...(options.extraQuery === undefined ? {} : { extraQuery: options.extraQuery }),
+    ...(options.baseUrl === undefined ? {} : { baseUrl: options.baseUrl }),
+    ...(options.themePresets === undefined ? {} : { themePresets: options.themePresets }),
   })
 }

@@ -1,5 +1,4 @@
 import { z } from 'zod'
-
 import { resolveConfig } from './config.js'
 import type { BadgeContextOverrides, BadgeErrorContext } from './types.js'
 import { parseWithZod } from './validation.js'
@@ -22,7 +21,7 @@ const repositoryInputSchema = z
 
 export function formatStaticSegment(value: string): string {
   const trimmed = parseWithZod(staticSegmentSchema, value, 'INVALID_INPUT')
-  return trimmed.replace(/-/g, '--').replace(/_/g, '__').replace(/\s/g, '%20')
+  return trimmed.replaceAll('-', '--').replaceAll('_', '__').replaceAll(/\s/gu, '%20')
 }
 
 function getDarkColor(overrides?: BadgeContextOverrides): string {
@@ -77,7 +76,7 @@ export function encodePackagePath(packageName: string, context?: BadgeErrorConte
     .join('/')
 }
 
-export type GithubRepository = {
+export interface GithubRepository {
   owner: string
   name: string
 }
@@ -98,7 +97,7 @@ export function parseGithubRepository(
     // ignore, treat as owner/name format
   }
 
-  const sanitized = path.replace(/^\/+/, '').replace(/\.git$/, '')
+  const sanitized = path.replace(/^\/+/u, '').replace(/\.git$/u, '')
   const [owner, name] = sanitized.split('/')
 
   const ownerSchema = z.string().refine(value => value.length > 0, {

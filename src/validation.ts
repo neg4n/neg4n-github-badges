@@ -3,7 +3,7 @@ import type { BadgeErrorContext, BadgeGenerationStatus } from './types.js'
 
 type SafeParseResult<T> =
   | { success: true; data: T }
-  | { success: false; error: { issues: Array<{ message: string }> } }
+  | { success: false; error: { issues: { message: string }[] } }
 
 export function parseWithZod<T>(
   schema: { safeParse: (value: unknown) => SafeParseResult<T> },
