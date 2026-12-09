@@ -7,7 +7,7 @@ export function invalidInput(message: string, context?: BadgeErrorContext): neve
 
 // Names a value's type the way zod 4 did, so messages for JavaScript callers
 // that pass a non-string stay the same.
-function describeType(value: unknown): string {
+export function describeType(value: unknown): string {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? 'number' : String(value)
   }

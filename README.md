@@ -28,6 +28,33 @@ console.log(downloads.alt)
 console.log(downloads.src)
 ```
 
+## Validating options
+
+Each builder has a matching [Standard Schema](https://standardschema.dev) validator, so libraries and tools that accept Standard Schema can validate badge options before you build a badge:
+
+| Builder | Validator |
+| --- | --- |
+| `buildStaticBadge` | `staticBadgeOptionsSchema` |
+| `buildTechStackBadge` | `techStackBadgeOptionsSchema` |
+| `buildNpmDownloadsBadge` | `npmDownloadsBadgeOptionsSchema` |
+| `buildGithubLicenseBadge` | `githubLicenseBadgeOptionsSchema` |
+
+A validator accepts exactly the options its builder accepts. Wrong field types come back as issues with a `path`. The builder's own rules, such as an empty label or an unknown style, come back as issues without one. Validation is synchronous.
+
+```ts
+import { buildStaticBadge, staticBadgeOptionsSchema } from "@igorklepacki/github-badges"
+
+const result = staticBadgeOptionsSchema["~standard"].validate(input)
+
+if (result.issues) {
+  console.error(result.issues) // [{ message, path }]
+} else {
+  const badge = buildStaticBadge(result.value)
+}
+```
+
+The `StandardSchemaV1` type is exported too. The package has no runtime dependencies.
+
 ## Extending
 
 This build wraps a private collection of helpers and intentionally exposes only the four badge builders. If you need additional badge shapes, copy one of the existing variants and tailor it in your project – each variant is a thin layer over `buildAsset` inside this package.
