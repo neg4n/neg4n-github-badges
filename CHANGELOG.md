@@ -1,30 +1,4 @@
-# [1.1.0](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.3...v1.1.0) (2025-11-02)
-
-
-### Features
-
-* add available variants map ([2711844](https://github.com/neg4n/neg4n-github-badges/commit/2711844d285c95b4472a78aada55722440667d52))
-
-## [1.0.3](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.2...v1.0.3) (2025-10-10)
-
-
-### Bug Fixes
-
-* trigger release ([2ddd614](https://github.com/neg4n/neg4n-github-badges/commit/2ddd6142f55d850d00beb16fefdcca35d95b933a))
-
-## [1.0.2](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.1...v1.0.2) (2025-10-10)
-
-
-### Bug Fixes
-
-* remove postinstall script due to npm error ([70fc5fa](https://github.com/neg4n/neg4n-github-badges/commit/70fc5faefe4cb2a95d57e1f33c01f67e1bb65421))
-
-## [1.0.1](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.0...v1.0.1) (2025-10-07)
-
-
-### Bug Fixes
-
-* change package name ([7fac6ec](https://github.com/neg4n/neg4n-github-badges/commit/7fac6ece4f5b962e0b1a16ce6bb01ad523335483))
+# @igorklepacki/github-badges
 
 ## 1.1.1
 
@@ -32,8 +6,39 @@
 
 - dbb822e: Depend on zod 4 instead of zod 3, which is affected by GHSA-mrhx-c7xc-m3w5. Badge output and the public API are unchanged. The exported object types are now interfaces.
 
-# 1.0.0 (2025-10-07)
+## 1.1.0 (2025-11-02)
 
+[Compare changes](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.3...v1.1.0)
+
+### Features
+
+* add available variants map ([2711844](https://github.com/neg4n/neg4n-github-badges/commit/2711844d285c95b4472a78aada55722440667d52))
+
+## 1.0.3 (2025-10-10)
+
+[Compare changes](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.2...v1.0.3)
+
+### Bug Fixes
+
+* trigger release ([2ddd614](https://github.com/neg4n/neg4n-github-badges/commit/2ddd6142f55d850d00beb16fefdcca35d95b933a))
+
+## 1.0.2 (2025-10-10)
+
+[Compare changes](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.1...v1.0.2)
+
+### Bug Fixes
+
+* remove postinstall script due to npm error ([70fc5fa](https://github.com/neg4n/neg4n-github-badges/commit/70fc5faefe4cb2a95d57e1f33c01f67e1bb65421))
+
+## 1.0.1 (2025-10-07)
+
+[Compare changes](https://github.com/neg4n/neg4n-github-badges/compare/v1.0.0...v1.0.1)
+
+### Bug Fixes
+
+* change package name ([7fac6ec](https://github.com/neg4n/neg4n-github-badges/commit/7fac6ece4f5b962e0b1a16ce6bb01ad523335483))
+
+## 1.0.0 (2025-10-07)
 
 ### Features
 
