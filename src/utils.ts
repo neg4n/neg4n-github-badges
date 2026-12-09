@@ -1,26 +1,9 @@
-import { z } from 'zod'
 import { resolveConfig } from './config.js'
 import type { BadgeContextOverrides, BadgeErrorContext } from './types.js'
-import { parseWithZod } from './validation.js'
-
-const staticSegmentSchema = z.string().transform(value => value.trim())
-
-const packageNameSchema = z
-  .string()
-  .trim()
-  .refine(value => value.length > 0, {
-    message: 'Package name cannot be empty.',
-  })
-
-const repositoryInputSchema = z
-  .string()
-  .trim()
-  .refine(value => value.length > 0, {
-    message: 'Repository reference cannot be empty.',
-  })
+import { expectString, invalidInput } from './validation.js'
 
 export function formatStaticSegment(value: string): string {
-  const trimmed = parseWithZod(staticSegmentSchema, value, 'INVALID_INPUT')
+  const trimmed = expectString(value).trim()
   return trimmed.replaceAll('-', '--').replaceAll('_', '__').replaceAll(/\s/gu, '%20')
 }
 
@@ -48,7 +31,11 @@ export function buildSingleSegmentPath(text: string, overrides?: BadgeContextOve
 }
 
 export function normalizePackageName(packageName: string): string {
-  return parseWithZod(packageNameSchema, packageName, 'INVALID_INPUT')
+  const normalized = expectString(packageName).trim()
+  if (normalized.length === 0) {
+    invalidInput('Package name cannot be empty.')
+  }
+  return normalized
 }
 
 export function encodePackagePath(packageName: string, context?: BadgeErrorContext): string {
@@ -57,12 +44,9 @@ export function encodePackagePath(packageName: string, context?: BadgeErrorConte
   if (normalized.startsWith('@')) {
     const withoutAt = normalized.slice(1)
     const segments = withoutAt.split('/')
-    const scopeValidation = z
-      .string()
-      .refine(() => segments.length >= 2 && segments.every(segment => segment.length > 0), {
-        message: `Scoped package '${packageName}' must include both scope and name.`,
-      })
-    parseWithZod(scopeValidation, normalized, 'INVALID_INPUT', context)
+    if (segments.length < 2 || segments.some(segment => segment.length === 0)) {
+      invalidInput(`Scoped package '${packageName}' must include both scope and name.`, context)
+    }
 
     const [scope, ...rest] = segments as [string, ...string[]]
     const encodedScope = encodeURIComponent(scope)
@@ -85,7 +69,10 @@ export function parseGithubRepository(
   input: string,
   context?: BadgeErrorContext
 ): GithubRepository {
-  const raw = parseWithZod(repositoryInputSchema, input, 'INVALID_INPUT', context)
+  const raw = expectString(input, context).trim()
+  if (raw.length === 0) {
+    invalidInput('Repository reference cannot be empty.', context)
+  }
 
   let path = raw
   try {
@@ -100,15 +87,11 @@ export function parseGithubRepository(
   const sanitized = path.replace(/^\/+/u, '').replace(/\.git$/u, '')
   const [owner, name] = sanitized.split('/')
 
-  const ownerSchema = z.string().refine(value => value.length > 0, {
-    message: `Could not parse GitHub repository from '${input}'.`,
-  })
-  const nameSchema = ownerSchema
+  if (!owner || !name) {
+    invalidInput(`Could not parse GitHub repository from '${input}'.`, context)
+  }
 
-  const ownerValue = parseWithZod(ownerSchema, owner ?? '', 'INVALID_INPUT', context)
-  const nameValue = parseWithZod(nameSchema, name ?? '', 'INVALID_INPUT', context)
-
-  return { owner: ownerValue, name: nameValue }
+  return { owner, name }
 }
 
 export function buildDocsAlt(href: string): string {

@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import { resolveBadgeStyle, resolveConfig, resolveTheme } from './config.js'
 import { BadgeGenerationError } from './errors.js'
 import type {
@@ -8,7 +7,7 @@ import type {
   ThemeKey,
   ThemePresetMap,
 } from './types.js'
-import { parseWithZod } from './validation.js'
+import { expectString, invalidInput } from './validation.js'
 
 export type ComposeShieldsUrlOptions = BadgeContextOverrides & {
   path: string
@@ -39,16 +38,12 @@ interface ResolvedConfig {
   themePresets: ThemePresetMap
 }
 
-const badgePathSchema = z
-  .string()
-  .trim()
-  .transform(value => value.replace(/^\/+/u, ''))
-  .refine(value => value.length > 0, {
-    message: 'Badge path cannot be empty.',
-  })
-
 function normalizePath(path: string): string {
-  return parseWithZod(badgePathSchema, path, 'INVALID_INPUT')
+  const normalized = expectString(path).trim().replace(/^\/+/u, '')
+  if (normalized.length === 0) {
+    invalidInput('Badge path cannot be empty.')
+  }
+  return normalized
 }
 
 function appendQueryParam(params: URLSearchParams, key: string, value: string | undefined): void {
