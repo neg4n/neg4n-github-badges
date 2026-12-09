@@ -14,3 +14,10 @@ export {
   buildStaticBadge,
   buildTechStackBadge,
 } from './variants/index.js'
+export {
+  githubLicenseBadgeOptionsSchema,
+  npmDownloadsBadgeOptionsSchema,
+  staticBadgeOptionsSchema,
+  techStackBadgeOptionsSchema,
+} from './schemas.js'
+export type { StandardSchemaV1 } from './standard-schema.js'
