@@ -1,5 +1,15 @@
 # @igorklepacki/github-badges
 
+## 1.2.0
+
+### Minor Changes
+
+- 1467411: Add Standard Schema v1 validators for badge options: `staticBadgeOptionsSchema`, `techStackBadgeOptionsSchema`, `npmDownloadsBadgeOptionsSchema` and `githubLicenseBadgeOptionsSchema`. Each one accepts exactly the options its builder accepts, and reports wrong field types with a `path`. The `StandardSchemaV1` type is exported as well.
+
+### Patch Changes
+
+- f951faa: Remove the zod dependency. Installing the package no longer pulls in zod (6.15 MB). Validation and error messages are unchanged.
+
 ## 1.1.1
 
 ### Patch Changes
