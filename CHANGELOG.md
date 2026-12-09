@@ -26,6 +26,12 @@
 
 * change package name ([7fac6ec](https://github.com/neg4n/neg4n-github-badges/commit/7fac6ece4f5b962e0b1a16ce6bb01ad523335483))
 
+## 1.1.1
+
+### Patch Changes
+
+- dbb822e: Depend on zod 4 instead of zod 3, which is affected by GHSA-mrhx-c7xc-m3w5. Badge output and the public API are unchanged. The exported object types are now interfaces.
+
 # 1.0.0 (2025-10-07)
 
 
