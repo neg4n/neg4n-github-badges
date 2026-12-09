@@ -1,21 +1,35 @@
 import { BadgeGenerationError } from './errors.js'
-import type { BadgeErrorContext, BadgeGenerationStatus } from './types.js'
+import type { BadgeErrorContext } from './types.js'
 
-type SafeParseResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: { issues: { message: string }[] } }
+export function invalidInput(message: string, context?: BadgeErrorContext): never {
+  throw new BadgeGenerationError('INVALID_INPUT', message, context)
+}
 
-export function parseWithZod<T>(
-  schema: { safeParse: (value: unknown) => SafeParseResult<T> },
-  value: unknown,
-  status: BadgeGenerationStatus,
-  context?: BadgeErrorContext
-): T {
-  const result = schema.safeParse(value)
-  if (result.success) {
-    return result.data
+// Names a value's type the way zod 4 did, so messages for JavaScript callers
+// that pass a non-string stay the same.
+function describeType(value: unknown): string {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? 'number' : String(value)
   }
+  if (typeof value !== 'object') {
+    return typeof value
+  }
+  if (value === null) {
+    return 'null'
+  }
+  if (Array.isArray(value)) {
+    return 'array'
+  }
+  const prototype: unknown = Object.getPrototypeOf(value)
+  if (prototype !== Object.prototype && 'constructor' in value && value.constructor) {
+    return (value.constructor as { name: string }).name
+  }
+  return 'object'
+}
 
-  const message = result.error.issues[0]?.message ?? 'Validation failed.'
-  throw new BadgeGenerationError(status, message, context)
+export function expectString(value: unknown, context?: BadgeErrorContext): string {
+  if (typeof value !== 'string') {
+    invalidInput(`Invalid input: expected string, received ${describeType(value)}`, context)
+  }
+  return value
 }
