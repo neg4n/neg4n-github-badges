@@ -4,6 +4,7 @@ import type {
   BadgeContextOverrides,
   BadgeStyle,
   ThemeKey,
+  ThemePreset,
   ThemePresetMap,
 } from './types.js'
 import { SUPPORTED_BADGE_STYLES } from './types.js'
@@ -52,12 +53,12 @@ export function mergeThemePresets(
   return merged
 }
 
-export function resolveBaseUrl(overridden?: string): string {
+export function resolveBaseUrl(overridden?: string, fallback = DEFAULT_BASE_URL): string {
   if (!overridden) {
-    return DEFAULT_BASE_URL
+    return fallback
   }
 
-  return overridden.replace(/\/$/u, '') || DEFAULT_BASE_URL
+  return overridden.replace(/\/$/u, '') || fallback
 }
 
 export function resolveBadgeStyle(style?: BadgeStyle): BadgeStyle {
@@ -78,6 +79,17 @@ export function resolveTheme(theme: ThemeKey | undefined, presets: ThemePresetMa
   }
 
   return theme
+}
+
+export function requireThemePreset(presets: ThemePresetMap, theme: ThemeKey): ThemePreset {
+  const preset = presets[theme]
+  if (!preset) {
+    throw new BadgeGenerationError(
+      'CONFIGURATION_ERROR',
+      `Theme '${theme}' does not have a matching preset configured.`
+    )
+  }
+  return preset
 }
 
 export function resolveConfig(

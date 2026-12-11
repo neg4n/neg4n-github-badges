@@ -1,5 +1,4 @@
-import { resolveBadgeStyle, resolveConfig, resolveTheme } from './config.js'
-import { BadgeGenerationError } from './errors.js'
+import { requireThemePreset, resolveBadgeStyle, resolveConfig, resolveTheme } from './config.js'
 import type {
   BadgeAsset,
   BadgeContextOverrides,
@@ -46,7 +45,11 @@ function normalizePath(path: string): string {
   return normalized
 }
 
-function appendQueryParam(params: URLSearchParams, key: string, value: string | undefined): void {
+export function appendQueryParam(
+  params: URLSearchParams,
+  key: string,
+  value: string | undefined
+): void {
   if (value === undefined) {
     return
   }
@@ -72,14 +75,7 @@ function extractContextOverrides(
 function composeWithResolved(options: ComposeShieldsUrlOptions, resolved: ResolvedConfig): string {
   const style = resolveBadgeStyle(options.style)
   const theme = resolveTheme(options.theme, resolved.themePresets)
-  const preset = resolved.themePresets[theme]
-
-  if (!preset) {
-    throw new BadgeGenerationError(
-      'CONFIGURATION_ERROR',
-      `Theme '${theme}' does not have a matching preset configured.`
-    )
-  }
+  const preset = requireThemePreset(resolved.themePresets, theme)
 
   const path = normalizePath(options.path)
   const params = new URLSearchParams()
@@ -158,32 +154,45 @@ export function buildShieldsUrls(options: BuildShieldsUrlsOptions): {
   return { srcDark, srcLight }
 }
 
+export interface SelectThemeSourcesOptions {
+  baseTheme: ThemeKey | undefined
+  themePresets: ThemePresetMap
+  composeUrl: (theme: ThemeKey) => string
+}
+
+export function selectThemeSources({
+  baseTheme,
+  themePresets,
+  composeUrl,
+}: SelectThemeSourcesOptions): Pick<BadgeAsset, 'src' | 'srcDark' | 'srcLight'> {
+  const srcDark = composeUrl('dark')
+  const srcLight = composeUrl('light')
+  const theme = resolveTheme(baseTheme, themePresets)
+
+  let src: string
+  if (theme === 'dark') {
+    src = srcDark
+  } else if (theme === 'light') {
+    src = srcLight
+  } else {
+    src = composeUrl(theme)
+  }
+
+  return { src, srcDark, srcLight }
+}
+
 export function buildAsset(options: BuildAssetOptions): BadgeAsset {
   const resolvedConfig = resolveConfig(extractContextOverrides(options))
   const style = resolveBadgeStyle(options.style)
 
-  const srcDark = composeWithResolved(createComposeOptions(options, style, 'dark'), resolvedConfig)
-  const srcLight = composeWithResolved(
-    createComposeOptions(options, style, 'light'),
-    resolvedConfig
-  )
-
-  const baseTheme = resolveTheme(options.baseTheme, resolvedConfig.themePresets)
-
-  let src: string
-  if (baseTheme === 'dark') {
-    src = srcDark
-  } else if (baseTheme === 'light') {
-    src = srcLight
-  } else {
-    src = composeWithResolved(createComposeOptions(options, style, baseTheme), resolvedConfig)
-  }
-
   return {
     alt: options.alt,
     href: options.href,
-    src,
-    srcDark,
-    srcLight,
+    ...selectThemeSources({
+      baseTheme: options.baseTheme,
+      themePresets: resolvedConfig.themePresets,
+      composeUrl: theme =>
+        composeWithResolved(createComposeOptions(options, style, theme), resolvedConfig),
+    }),
   }
 }
