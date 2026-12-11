@@ -2,12 +2,15 @@ import type { StandardSchemaV1 as OfficialStandardSchemaV1 } from '@standard-sch
 import { describe, expectTypeOf, it } from 'vitest'
 import {
   githubLicenseBadgeOptionsSchema,
+  maintenanceCompleteBadgeOptionsSchema,
   npmDownloadsBadgeOptionsSchema,
   staticBadgeOptionsSchema,
   techStackBadgeOptionsSchema,
 } from '../src/index.js'
 import type {
   GithubLicenseBadgeOptions,
+  MaintenanceCompleteBadgeOptions,
+  MaintenanceCompleteScope,
   NpmDownloadsBadgeOptions,
   StandardSchemaV1,
   StaticBadgeOptions,
@@ -26,6 +29,9 @@ describe('Standard Schema types', () => {
     expectTypeOf(githubLicenseBadgeOptionsSchema).toExtend<
       OfficialStandardSchemaV1<GithubLicenseBadgeOptions>
     >()
+    expectTypeOf(maintenanceCompleteBadgeOptionsSchema).toExtend<
+      OfficialStandardSchemaV1<MaintenanceCompleteBadgeOptions>
+    >()
   })
 
   it('infer the builder option types', () => {
@@ -41,5 +47,17 @@ describe('Standard Schema types', () => {
     expectTypeOf<
       StandardSchemaV1.InferOutput<typeof githubLicenseBadgeOptionsSchema>
     >().toEqualTypeOf<GithubLicenseBadgeOptions>()
+    expectTypeOf<
+      StandardSchemaV1.InferOutput<typeof maintenanceCompleteBadgeOptionsSchema>
+    >().toEqualTypeOf<MaintenanceCompleteBadgeOptions>()
+  })
+
+  it('type the maintenance-complete scope as the three generator scopes', () => {
+    expectTypeOf<
+      StandardSchemaV1.InferInput<typeof maintenanceCompleteBadgeOptionsSchema>['scope']
+    >().toEqualTypeOf<MaintenanceCompleteScope | undefined>()
+    expectTypeOf<MaintenanceCompleteScope>().toEqualTypeOf<
+      'dependencies' | 'first-party' | 'security'
+    >()
   })
 })

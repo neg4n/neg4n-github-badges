@@ -3,6 +3,8 @@ export type { BadgeAsset } from './types.js'
 export { availableVariantsMap } from './variants/available-variants-map.js'
 export type {
   GithubLicenseBadgeOptions,
+  MaintenanceCompleteBadgeOptions,
+  MaintenanceCompleteScope,
   NpmDownloadsBadgeOptions,
   NpmDownloadsPeriod,
   StaticBadgeOptions,
@@ -10,12 +12,14 @@ export type {
 } from './variants/index.js'
 export {
   buildGithubLicenseBadge,
+  buildMaintenanceCompleteBadge,
   buildNpmDownloadsBadge,
   buildStaticBadge,
   buildTechStackBadge,
 } from './variants/index.js'
 export {
   githubLicenseBadgeOptionsSchema,
+  maintenanceCompleteBadgeOptionsSchema,
   npmDownloadsBadgeOptionsSchema,
   staticBadgeOptionsSchema,
   techStackBadgeOptionsSchema,

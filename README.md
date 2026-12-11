@@ -38,6 +38,7 @@ Each builder has a matching [Standard Schema](https://standardschema.dev) valida
 | `buildTechStackBadge` | `techStackBadgeOptionsSchema` |
 | `buildNpmDownloadsBadge` | `npmDownloadsBadgeOptionsSchema` |
 | `buildGithubLicenseBadge` | `githubLicenseBadgeOptionsSchema` |
+| `buildMaintenanceCompleteBadge` | `maintenanceCompleteBadgeOptionsSchema` |
 
 A validator accepts exactly the options its builder accepts. Wrong field types come back as issues with a `path`. The builder's own rules, such as an empty label or an unknown style, come back as issues without one. Validation is synchronous.
 
@@ -55,11 +56,55 @@ if (result.issues) {
 
 The `StandardSchemaV1` type is exported too. The package has no runtime dependencies.
 
+## Maintenance-complete card
+
+`buildMaintenanceCompleteBadge` returns a card that says a project is not abandoned but complete, and names the only updates it still receives:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://neg4n.dev/badges/v1/complete.svg?color=111111&amp;labelColor=050505&amp;logoColor=f5f5f5&amp;scope=dependencies">
+  <img alt="This software is not abandoned. It is complete. It only receives security updates for its dependencies." src="https://neg4n.dev/badges/v1/complete.svg?color=f5f5f5&amp;labelColor=e5e5e5&amp;logoColor=111111&amp;scope=dependencies">
+</picture>
+
+A generator hosted at neg4n.dev draws the image. The builder only composes its URLs, so the package ships no images.
+
+```ts
+import { buildMaintenanceCompleteBadge } from "@igorklepacki/github-badges"
+
+const card = buildMaintenanceCompleteBadge({
+  scope: "first-party",
+  href: "https://github.com/neg4n/bitf",
+})
+// card.alt: "This software is not abandoned. It is complete. It only receives fixes for security vulnerabilities found in its own code."
+```
+
+`scope` picks the last sentence on the card:
+
+| `scope` | The card says |
+| --- | --- |
+| `dependencies` (default) | It only receives security updates for its dependencies. |
+| `first-party` | It only receives fixes for security vulnerabilities found in its own code. |
+| `security` | It only receives security fixes. |
+
+The default alt text is the text on the card. Without `href` the link is `#`. An unknown `scope` throws a `BadgeGenerationError`. The validator is `maintenanceCompleteBadgeOptionsSchema`.
+
+`themePresets`, `baseTheme`, `baseUrl`, and `extraQuery` work as they do for the other badges. The preset's `color`, `labelColor`, and `logoColor` become the query parameters of the same names. Give them as hex without `#`. The generator replaces any other value with its default. `baseUrl` replaces `https://neg4n.dev`. Each `extraQuery` entry goes after the four parameters the generator expects. The generator answers such a URL with one cached redirect to the URL without the entry. The card has no `style`, `label`, `message`, or `logo` option.
+
+To float the card to the right of a README, put `srcDark` and `srcLight` in a `<picture>` element. Keep `<a>` and `</a>` on their own lines, or GitHub drops the dark image. With the default options:
+
+```html
+<a href="https://github.com/neg4n/bitf">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://neg4n.dev/badges/v1/complete.svg?color=111111&amp;labelColor=050505&amp;logoColor=f5f5f5&amp;scope=dependencies">
+  <img align="right" width="340" alt="This software is not abandoned. It is complete. It only receives security updates for its dependencies." src="https://neg4n.dev/badges/v1/complete.svg?color=f5f5f5&amp;labelColor=e5e5e5&amp;logoColor=111111&amp;scope=dependencies">
+</picture>
+</a>
+```
+
 ## Extending
 
-This build wraps a private collection of helpers and intentionally exposes only the four badge builders. If you need additional badge shapes, copy one of the existing variants and tailor it in your project – each variant is a thin layer over `buildAsset` inside this package.
+This build wraps a private collection of helpers and exposes only the builders above. If you need additional badge shapes, copy one of the existing variants and tailor it in your project. Each Shields variant is a thin layer over `buildAsset` inside this package.
 
-You can still pass `baseUrl`, `themePresets`, `baseTheme`, `extraQuery`, `logo`, and `style` overrides to the public builders to suit custom Shields instances or colour palettes.
+You can still pass `baseUrl`, `themePresets`, `baseTheme`, `extraQuery`, `logo`, and `style` overrides to the Shields builders to suit custom Shields instances or colour palettes.
 
 ## License
 

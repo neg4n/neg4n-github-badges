@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   BadgeGenerationError,
   buildGithubLicenseBadge,
+  buildMaintenanceCompleteBadge,
   buildNpmDownloadsBadge,
   buildStaticBadge,
   buildTechStackBadge,
   githubLicenseBadgeOptionsSchema,
+  maintenanceCompleteBadgeOptionsSchema,
   npmDownloadsBadgeOptionsSchema,
   staticBadgeOptionsSchema,
   techStackBadgeOptionsSchema,
@@ -44,9 +46,10 @@ describe('Standard Schema validators', () => {
       techStackBadgeOptionsSchema,
       npmDownloadsBadgeOptionsSchema,
       githubLicenseBadgeOptionsSchema,
+      maintenanceCompleteBadgeOptionsSchema,
     ].map(schema => [schema['~standard'].version, schema['~standard'].vendor])
 
-    expect(props).toStrictEqual(Array.from({ length: 4 }, () => [1, '@igorklepacki/github-badges']))
+    expect(props).toStrictEqual(Array.from({ length: 5 }, () => [1, '@igorklepacki/github-badges']))
   })
 
   it('returns valid options unchanged', () => {
@@ -91,6 +94,54 @@ describe('Standard Schema validators', () => {
     ])
   })
 
+  it('accepts every maintenance-complete option', () => {
+    const options = {
+      scope: 'first-party',
+      alt: 'Complete.',
+      href: 'https://github.com/neg4n/bitf',
+      baseTheme: 'sepia',
+      extraQuery: { v: '2', skipped: undefined },
+      baseUrl: 'https://badges.example.com',
+      themePresets: { sepia: { color: '704214', labelColor: 'f4ecd8', logoColor: '3b2410' } },
+      context: { rowId: 3, variant: 'maintenance-complete', details: { source: 'test' } },
+    }
+
+    expect(validate(maintenanceCompleteBadgeOptionsSchema, options)).toStrictEqual({
+      value: options,
+    })
+  })
+
+  it('reports wrong maintenance-complete field types with their paths', () => {
+    const result = validate(maintenanceCompleteBadgeOptionsSchema, {
+      scope: 1,
+      href: 42,
+      extraQuery: { v: 2 },
+      context: { variant: 1 },
+    })
+
+    expect(result.issues).toStrictEqual([
+      { message: 'Invalid input: expected string, received number', path: ['scope'] },
+      { message: 'Invalid input: expected string, received number', path: ['href'] },
+      {
+        message: 'Invalid input: expected string, received number',
+        path: ['extraQuery', 'v'],
+      },
+      {
+        message: 'Invalid input: expected string, received number',
+        path: ['context', 'variant'],
+      },
+    ])
+  })
+
+  it('ignores shields fields that the maintenance-complete builder ignores', () => {
+    const options = { label: 42, style: 'bogus', logo: null }
+
+    expect(builderAccepts(buildMaintenanceCompleteBadge, options)).toBeTruthy()
+    expect(validate(maintenanceCompleteBadgeOptionsSchema, options)).toStrictEqual({
+      value: options,
+    })
+  })
+
   it('reports a missing required field', () => {
     expect(validate(githubLicenseBadgeOptionsSchema, {}).issues).toStrictEqual([
       { message: 'Invalid input: expected string, received undefined', path: ['repository'] },
@@ -132,6 +183,11 @@ describe('Standard Schema validators', () => {
         { repository: 'owner' },
         "Could not parse GitHub repository from 'owner'.",
       ],
+      [
+        maintenanceCompleteBadgeOptionsSchema,
+        { scope: 'bugfixes' },
+        "Unsupported maintenance-complete scope 'bugfixes'.",
+      ],
     ]
 
     expect(cases.map(([schema, value]) => validate(schema, value))).toStrictEqual(
@@ -149,12 +205,25 @@ describe('Standard Schema validators', () => {
       [npmDownloadsBadgeOptionsSchema, buildNpmDownloadsBadge, { packageName: '@a' }],
       [githubLicenseBadgeOptionsSchema, buildGithubLicenseBadge, { repository: 'a/b' }],
       [githubLicenseBadgeOptionsSchema, buildGithubLicenseBadge, { repository: '/a/' }],
+      [maintenanceCompleteBadgeOptionsSchema, buildMaintenanceCompleteBadge, {}],
+      [maintenanceCompleteBadgeOptionsSchema, buildMaintenanceCompleteBadge, { scope: 'bugfixes' }],
     ]
 
     const schemaAccepts = cases.map(([schema, , input]) => !validate(schema, input).issues)
     const buildersAccept = cases.map(([, build, input]) => builderAccepts(build, input))
 
     expect(schemaAccepts).toStrictEqual(buildersAccept)
-    expect(schemaAccepts).toStrictEqual([true, false, true, false, true, false, true, false])
+    expect(schemaAccepts).toStrictEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+    ])
   })
 })

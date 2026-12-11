@@ -4,6 +4,8 @@ import type { BadgeAsset } from './types.js'
 import { describeType } from './validation.js'
 import type { GithubLicenseBadgeOptions } from './variants/github-license.js'
 import { buildGithubLicenseBadge } from './variants/github-license.js'
+import type { MaintenanceCompleteBadgeOptions } from './variants/maintenance-complete.js'
+import { buildMaintenanceCompleteBadge } from './variants/maintenance-complete.js'
 import type { NpmDownloadsBadgeOptions } from './variants/npm-downloads.js'
 import { buildNpmDownloadsBadge } from './variants/npm-downloads.js'
 import type { StaticBadgeOptions } from './variants/static.js'
@@ -80,6 +82,8 @@ const themePreset = objectOf({ color: string, labelColor: string, logoColor: str
   'logoColor',
 ])
 
+const context = objectOf({ rowId: stringOrNumber, variant: string, details: record })
+
 const commonFields = {
   alt: string,
   href: string,
@@ -91,10 +95,11 @@ const commonFields = {
   baseUrl: string,
   extraQuery: recordOf(string),
   themePresets: recordOf(themePreset),
-  context: objectOf({ rowId: stringOrNumber, variant: string, details: record }),
+  context,
 } satisfies Record<string, Check>
 
-// The schema accepts exactly the options its builder accepts. Field types are
+// The schema accepts exactly the options its builder accepts, so `fields` lists
+// every option the builder reads and nothing else. Field types are
 // checked first, so issues carry a path. The builder then applies its own
 // rules (empty values, unknown styles, themes or periods), and its errors
 // become issues without a path.
@@ -103,7 +108,7 @@ function createOptionsSchema<Options>(
   required: readonly string[],
   build: (options: Options) => BadgeAsset
 ): StandardSchemaV1<Options> {
-  const checkOptions = objectOf({ ...commonFields, ...fields }, required)
+  const checkOptions = objectOf(fields, required)
   return {
     '~standard': {
       version: 1,
@@ -130,25 +135,41 @@ function createOptionsSchema<Options>(
 }
 
 export const staticBadgeOptionsSchema = createOptionsSchema<StaticBadgeOptions>(
-  {},
+  commonFields,
   ['label'],
   buildStaticBadge
 )
 
 export const techStackBadgeOptionsSchema = createOptionsSchema<TechStackBadgeOptions>(
-  { name: string },
+  { ...commonFields, name: string },
   ['name'],
   buildTechStackBadge
 )
 
 export const npmDownloadsBadgeOptionsSchema = createOptionsSchema<NpmDownloadsBadgeOptions>(
-  { packageName: string, period: string },
+  { ...commonFields, packageName: string, period: string },
   ['packageName'],
   buildNpmDownloadsBadge
 )
 
 export const githubLicenseBadgeOptionsSchema = createOptionsSchema<GithubLicenseBadgeOptions>(
-  { repository: string },
+  { ...commonFields, repository: string },
   ['repository'],
   buildGithubLicenseBadge
 )
+
+export const maintenanceCompleteBadgeOptionsSchema =
+  createOptionsSchema<MaintenanceCompleteBadgeOptions>(
+    {
+      scope: string,
+      alt: string,
+      href: string,
+      baseTheme: string,
+      extraQuery: recordOf(string),
+      baseUrl: string,
+      themePresets: recordOf(themePreset),
+      context,
+    },
+    [],
+    buildMaintenanceCompleteBadge
+  )
