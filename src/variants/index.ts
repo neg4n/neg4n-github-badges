@@ -1,3 +1,5 @@
+export type { CoverageBadgeOptions, CoverageMetric } from './coverage.js'
+export { buildCoverageBadge } from './coverage.js'
 export type { GithubLicenseBadgeOptions } from './github-license.js'
 export { buildGithubLicenseBadge } from './github-license.js'
 export type {

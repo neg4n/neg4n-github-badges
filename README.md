@@ -38,6 +38,7 @@ Each builder has a matching [Standard Schema](https://standardschema.dev) valida
 | `buildTechStackBadge` | `techStackBadgeOptionsSchema` |
 | `buildNpmDownloadsBadge` | `npmDownloadsBadgeOptionsSchema` |
 | `buildGithubLicenseBadge` | `githubLicenseBadgeOptionsSchema` |
+| `buildCoverageBadge` | `coverageBadgeOptionsSchema` |
 | `buildMaintenanceCompleteBadge` | `maintenanceCompleteBadgeOptionsSchema` |
 
 A validator accepts exactly the options its builder accepts. Wrong field types come back as issues with a `path`. The builder's own rules, such as an empty label or an unknown style, come back as issues without one. Validation is synchronous.
@@ -55,6 +56,41 @@ if (result.issues) {
 ```
 
 The `StandardSchemaV1` type is exported too. The package has no runtime dependencies.
+
+## Coverage badge
+
+`buildCoverageBadge` shows a test coverage figure that a repository publishes itself. Shields reads the figure from a JSON file in the repository, so no coverage service is involved:
+
+```ts
+import { buildCoverageBadge } from "@igorklepacki/github-badges"
+
+const coverage = buildCoverageBadge({
+  repository: "neg4n/bitf",
+  metric: "branches",
+})
+// coverage.alt: "Test coverage for neg4n/bitf"
+// coverage.href: "https://github.com/neg4n/bitf/blob/badges/coverage.json"
+```
+
+The badge is a Shields dynamic JSON badge. Its `url` parameter points at `https://raw.githubusercontent.com/OWNER/REPO/BRANCH/PATH`, and its `query` parameter reads one metric from that file.
+
+| Option | Meaning |
+| --- | --- |
+| `repository` | Required. `owner/name` or a GitHub URL, as for `buildGithubLicenseBadge`. |
+| `metric` | `lines` (default), `statements`, `functions`, or `branches`. |
+| `branch` | The branch that holds the file. Defaults to `badges`. |
+| `path` | The file's path on that branch. Defaults to `coverage.json`. |
+| `label` | The badge label. Defaults to `coverage`. |
+
+The builder trims `branch` and `path`, uses the default for a blank value, and drops leading slashes from `path`. The badge also takes `alt`, `href`, `logo`, `style`, `baseTheme`, `baseUrl`, `themePresets`, and `extraQuery`. It has no `message` option, because Shields takes the message from the file. A defined `extraQuery` entry replaces the `url`, `query`, or `suffix` parameter the builder sets. An unknown `metric` throws a `BadgeGenerationError`. The default link goes to the file on GitHub.
+
+The package only builds the URL. Something else, such as a CI job, has to write the file and push it to the branch. The file holds each metric as a number from 0 to 100, and the badge adds the `%`:
+
+```json
+{"lines":88,"statements":87,"functions":90,"branches":75}
+```
+
+The repository must be public, because raw.githubusercontent.com does not serve files from private repositories. When the file is missing, Shields draws a red badge that says `resource not found`. When the file has no value for the metric, the badge says `no result`.
 
 ## Maintenance-complete card
 
