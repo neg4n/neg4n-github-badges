@@ -2,6 +2,8 @@ import { BadgeGenerationError } from './errors.js'
 import type { StandardSchemaV1 } from './standard-schema.js'
 import type { BadgeAsset } from './types.js'
 import { describeType } from './validation.js'
+import type { CoverageBadgeOptions } from './variants/coverage.js'
+import { buildCoverageBadge } from './variants/coverage.js'
 import type { GithubLicenseBadgeOptions } from './variants/github-license.js'
 import { buildGithubLicenseBadge } from './variants/github-license.js'
 import type { MaintenanceCompleteBadgeOptions } from './variants/maintenance-complete.js'
@@ -156,6 +158,27 @@ export const githubLicenseBadgeOptionsSchema = createOptionsSchema<GithubLicense
   { ...commonFields, repository: string },
   ['repository'],
   buildGithubLicenseBadge
+)
+
+export const coverageBadgeOptionsSchema = createOptionsSchema<CoverageBadgeOptions>(
+  {
+    repository: string,
+    metric: string,
+    branch: string,
+    path: string,
+    alt: string,
+    href: string,
+    label: string,
+    logo: string,
+    style: string,
+    baseTheme: string,
+    baseUrl: string,
+    extraQuery: recordOf(string),
+    themePresets: recordOf(themePreset),
+    context,
+  },
+  ['repository'],
+  buildCoverageBadge
 )
 
 export const maintenanceCompleteBadgeOptionsSchema =

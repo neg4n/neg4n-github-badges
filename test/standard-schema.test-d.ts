@@ -1,6 +1,7 @@
 import type { StandardSchemaV1 as OfficialStandardSchemaV1 } from '@standard-schema/spec'
 import { describe, expectTypeOf, it } from 'vitest'
 import {
+  coverageBadgeOptionsSchema,
   githubLicenseBadgeOptionsSchema,
   maintenanceCompleteBadgeOptionsSchema,
   npmDownloadsBadgeOptionsSchema,
@@ -8,6 +9,8 @@ import {
   techStackBadgeOptionsSchema,
 } from '../src/index.js'
 import type {
+  CoverageBadgeOptions,
+  CoverageMetric,
   GithubLicenseBadgeOptions,
   MaintenanceCompleteBadgeOptions,
   MaintenanceCompleteScope,
@@ -29,6 +32,9 @@ describe('Standard Schema types', () => {
     expectTypeOf(githubLicenseBadgeOptionsSchema).toExtend<
       OfficialStandardSchemaV1<GithubLicenseBadgeOptions>
     >()
+    expectTypeOf(coverageBadgeOptionsSchema).toExtend<
+      OfficialStandardSchemaV1<CoverageBadgeOptions>
+    >()
     expectTypeOf(maintenanceCompleteBadgeOptionsSchema).toExtend<
       OfficialStandardSchemaV1<MaintenanceCompleteBadgeOptions>
     >()
@@ -48,6 +54,9 @@ describe('Standard Schema types', () => {
       StandardSchemaV1.InferOutput<typeof githubLicenseBadgeOptionsSchema>
     >().toEqualTypeOf<GithubLicenseBadgeOptions>()
     expectTypeOf<
+      StandardSchemaV1.InferOutput<typeof coverageBadgeOptionsSchema>
+    >().toEqualTypeOf<CoverageBadgeOptions>()
+    expectTypeOf<
       StandardSchemaV1.InferOutput<typeof maintenanceCompleteBadgeOptionsSchema>
     >().toEqualTypeOf<MaintenanceCompleteBadgeOptions>()
   })
@@ -59,5 +68,18 @@ describe('Standard Schema types', () => {
     expectTypeOf<MaintenanceCompleteScope>().toEqualTypeOf<
       'dependencies' | 'first-party' | 'security'
     >()
+  })
+
+  it('type the coverage metric as the four keys of the data file', () => {
+    expectTypeOf<
+      StandardSchemaV1.InferInput<typeof coverageBadgeOptionsSchema>['metric']
+    >().toEqualTypeOf<CoverageMetric | undefined>()
+    expectTypeOf<CoverageMetric>().toEqualTypeOf<
+      'lines' | 'statements' | 'functions' | 'branches'
+    >()
+  })
+
+  it('leave message out of the coverage options', () => {
+    expectTypeOf<CoverageBadgeOptions>().not.toHaveProperty('message')
   })
 })
