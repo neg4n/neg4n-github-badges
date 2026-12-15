@@ -1,5 +1,15 @@
 # @igorklepacki/github-badges
 
+## 1.4.0
+
+### Minor Changes
+
+- c285d0e: Add `buildCoverageBadge`, which builds a Shields dynamic JSON badge for the test coverage of a public GitHub repository. Shields reads the figure from a JSON file in the repository, by default `coverage.json` on the `badges` branch, such as `{"lines":88,"statements":87,"functions":90,"branches":75}`. `metric` picks the figure to show, and an unknown metric throws a `BadgeGenerationError`. The package only builds the URL, so a CI job or similar has to write the file. `coverageBadgeOptionsSchema` validates the options, and the `CoverageBadgeOptions` and `CoverageMetric` types are exported.
+
+### Patch Changes
+
+- 46e29e8: `buildStaticBadge` and `buildTechStackBadge` now percent-encode `%`, `?`, `#`, and `/` in the badge path. Before, a message such as `97%` produced a URL that Shields answered with a 400, and `?` or `#` cut the path short. URLs for text without those characters do not change.
+
 ## 1.3.0
 
 ### Minor Changes
