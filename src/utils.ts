@@ -4,7 +4,14 @@ import { expectString, invalidInput } from './validation.js'
 
 export function formatStaticSegment(value: string): string {
   const trimmed = expectString(value).trim()
-  return trimmed.replaceAll('-', '--').replaceAll('_', '__').replaceAll(/\s/gu, '%20')
+  return trimmed
+    .replaceAll('%', '%25')
+    .replaceAll('?', '%3F')
+    .replaceAll('#', '%23')
+    .replaceAll('/', '%2F')
+    .replaceAll('-', '--')
+    .replaceAll('_', '__')
+    .replaceAll(/\s/gu, '%20')
 }
 
 function getDarkColor(overrides?: BadgeContextOverrides): string {

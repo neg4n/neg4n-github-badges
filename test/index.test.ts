@@ -7,6 +7,10 @@ import {
   buildTechStackBadge,
 } from '../src/index.js'
 
+function pathOf(url: string): string {
+  return url.slice(0, url.indexOf('?style='))
+}
+
 describe(buildNpmDownloadsBadge, () => {
   it('builds a badge with default settings', () => {
     const asset = buildNpmDownloadsBadge({ packageName: 'react' })
@@ -53,6 +57,28 @@ describe(buildStaticBadge, () => {
   it('throws when label missing', () => {
     expect(() => buildStaticBadge({ label: ' ' })).toThrow(BadgeGenerationError)
   })
+
+  it('percent-encodes characters that would end or break the path', () => {
+    const paths = ['97%', 'a?b', 'a#b', 'a/b', '%25'].map(message =>
+      pathOf(buildStaticBadge({ label: 'coverage', message }).srcDark)
+    )
+
+    expect(paths).toStrictEqual([
+      'https://img.shields.io/badge/coverage-97%25-111111',
+      'https://img.shields.io/badge/coverage-a%3Fb-111111',
+      'https://img.shields.io/badge/coverage-a%23b-111111',
+      'https://img.shields.io/badge/coverage-a%2Fb-111111',
+      'https://img.shields.io/badge/coverage-%2525-111111',
+    ])
+  })
+
+  it('leaves other text as it was', () => {
+    const asset = buildStaticBadge({ label: 'node_js', message: 'v20-22, ESM: ✓  ok' })
+
+    expect(pathOf(asset.srcDark)).toBe(
+      'https://img.shields.io/badge/node__js-v20--22,%20ESM:%20✓%20%20ok-111111'
+    )
+  })
 })
 
 describe(buildTechStackBadge, () => {
@@ -62,6 +88,12 @@ describe(buildTechStackBadge, () => {
     expect(asset.alt).toBe('Astro in the tech stack')
     expect(asset.href).toContain('google.com/search')
     expect(asset.srcLight).toContain('badge/stack-Astro')
+  })
+
+  it('percent-encodes reserved characters in the name', () => {
+    expect(pathOf(buildTechStackBadge({ name: 'C#' }).srcDark)).toBe(
+      'https://img.shields.io/badge/stack-C%23-111111'
+    )
   })
 
   it('throws for missing tech name', () => {
