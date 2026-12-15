@@ -2,6 +2,8 @@ export { BadgeGenerationError } from './errors.js'
 export type { BadgeAsset } from './types.js'
 export { availableVariantsMap } from './variants/available-variants-map.js'
 export type {
+  CoverageBadgeOptions,
+  CoverageProvider,
   GithubLicenseBadgeOptions,
   MaintenanceCompleteBadgeOptions,
   MaintenanceCompleteScope,
@@ -11,6 +13,7 @@ export type {
   TechStackBadgeOptions,
 } from './variants/index.js'
 export {
+  buildCoverageBadge,
   buildGithubLicenseBadge,
   buildMaintenanceCompleteBadge,
   buildNpmDownloadsBadge,
@@ -18,6 +21,7 @@ export {
   buildTechStackBadge,
 } from './variants/index.js'
 export {
+  coverageBadgeOptionsSchema,
   githubLicenseBadgeOptionsSchema,
   maintenanceCompleteBadgeOptionsSchema,
   npmDownloadsBadgeOptionsSchema,

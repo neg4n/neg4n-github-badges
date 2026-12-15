@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   BadgeGenerationError,
+  buildCoverageBadge,
   buildGithubLicenseBadge,
   buildMaintenanceCompleteBadge,
   buildNpmDownloadsBadge,
   buildStaticBadge,
   buildTechStackBadge,
+  coverageBadgeOptionsSchema,
   githubLicenseBadgeOptionsSchema,
   maintenanceCompleteBadgeOptionsSchema,
   npmDownloadsBadgeOptionsSchema,
@@ -46,10 +48,11 @@ describe('Standard Schema validators', () => {
       techStackBadgeOptionsSchema,
       npmDownloadsBadgeOptionsSchema,
       githubLicenseBadgeOptionsSchema,
+      coverageBadgeOptionsSchema,
       maintenanceCompleteBadgeOptionsSchema,
     ].map(schema => [schema['~standard'].version, schema['~standard'].vendor])
 
-    expect(props).toStrictEqual(Array.from({ length: 5 }, () => [1, '@igorklepacki/github-badges']))
+    expect(props).toStrictEqual(Array.from({ length: 6 }, () => [1, '@igorklepacki/github-badges']))
   })
 
   it('returns valid options unchanged', () => {
@@ -142,6 +145,21 @@ describe('Standard Schema validators', () => {
     })
   })
 
+  it('reports wrong coverage field types with their paths', () => {
+    const result = validate(coverageBadgeOptionsSchema, {
+      repository: 'a/b',
+      provider: 1,
+      branch: null,
+      flag: ['unit'],
+    })
+
+    expect(result.issues).toStrictEqual([
+      { message: 'Invalid input: expected string, received number', path: ['provider'] },
+      { message: 'Invalid input: expected string, received null', path: ['branch'] },
+      { message: 'Invalid input: expected string, received array', path: ['flag'] },
+    ])
+  })
+
   it('reports a missing required field', () => {
     expect(validate(githubLicenseBadgeOptionsSchema, {}).issues).toStrictEqual([
       { message: 'Invalid input: expected string, received undefined', path: ['repository'] },
@@ -184,6 +202,16 @@ describe('Standard Schema validators', () => {
         "Could not parse GitHub repository from 'owner'.",
       ],
       [
+        coverageBadgeOptionsSchema,
+        { repository: 'a/b', provider: 'coverity' },
+        "Unsupported coverage provider 'coverity'.",
+      ],
+      [
+        coverageBadgeOptionsSchema,
+        { repository: 'a/b', provider: 'coveralls', flag: 'unit' },
+        'The coveralls coverage badge does not support flags.',
+      ],
+      [
         maintenanceCompleteBadgeOptionsSchema,
         { scope: 'bugfixes' },
         "Unsupported maintenance-complete scope 'bugfixes'.",
@@ -205,6 +233,8 @@ describe('Standard Schema validators', () => {
       [npmDownloadsBadgeOptionsSchema, buildNpmDownloadsBadge, { packageName: '@a' }],
       [githubLicenseBadgeOptionsSchema, buildGithubLicenseBadge, { repository: 'a/b' }],
       [githubLicenseBadgeOptionsSchema, buildGithubLicenseBadge, { repository: '/a/' }],
+      [coverageBadgeOptionsSchema, buildCoverageBadge, { repository: 'a/b', branch: 'main' }],
+      [coverageBadgeOptionsSchema, buildCoverageBadge, { repository: 'a/b', provider: 'x' }],
       [maintenanceCompleteBadgeOptionsSchema, buildMaintenanceCompleteBadge, {}],
       [maintenanceCompleteBadgeOptionsSchema, buildMaintenanceCompleteBadge, { scope: 'bugfixes' }],
     ]
@@ -214,6 +244,8 @@ describe('Standard Schema validators', () => {
 
     expect(schemaAccepts).toStrictEqual(buildersAccept)
     expect(schemaAccepts).toStrictEqual([
+      true,
+      false,
       true,
       false,
       true,

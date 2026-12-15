@@ -38,6 +38,7 @@ Each builder has a matching [Standard Schema](https://standardschema.dev) valida
 | `buildTechStackBadge` | `techStackBadgeOptionsSchema` |
 | `buildNpmDownloadsBadge` | `npmDownloadsBadgeOptionsSchema` |
 | `buildGithubLicenseBadge` | `githubLicenseBadgeOptionsSchema` |
+| `buildCoverageBadge` | `coverageBadgeOptionsSchema` |
 | `buildMaintenanceCompleteBadge` | `maintenanceCompleteBadgeOptionsSchema` |
 
 A validator accepts exactly the options its builder accepts. Wrong field types come back as issues with a `path`. The builder's own rules, such as an empty label or an unknown style, come back as issues without one. Validation is synchronous.
@@ -55,6 +56,37 @@ if (result.issues) {
 ```
 
 The `StandardSchemaV1` type is exported too. The package has no runtime dependencies.
+
+## Coverage badge
+
+`buildCoverageBadge` shows the test coverage that Codecov or Coveralls reports for a GitHub repository:
+
+```ts
+import { buildCoverageBadge } from "@igorklepacki/github-badges"
+
+const coverage = buildCoverageBadge({
+  repository: "codecov/codecov-api",
+  branch: "main",
+  flag: "unit",
+})
+// coverage.alt: "Test coverage for codecov/codecov-api"
+// coverage.href: "https://app.codecov.io/gh/codecov/codecov-api"
+```
+
+The badge takes these options, plus the common Shields options such as `label`, `style`, `logo`, and `extraQuery`:
+
+| Option | Meaning |
+| --- | --- |
+| `repository` | Required. `owner/name` or a GitHub URL, as for `buildGithubLicenseBadge`. |
+| `provider` | `codecov` (default) or `coveralls`. |
+| `branch` | The branch to report. Without it, the provider reports its default branch. |
+| `flag` | A Codecov flag, such as `unit`. Coveralls has no flags, so `flag` with `coveralls` throws. |
+
+The builder trims `branch` and `flag` and ignores them when blank. An `extraQuery` entry replaces the `branch` or `flag` parameter the builder sets. An unknown `provider` throws a `BadgeGenerationError`.
+
+When Codecov has no data for the repository, branch, or flag, Shields shows `unknown`. Coveralls shows the repository's figure for a branch it does not know.
+
+The default link goes to the repository's page on the provider: `https://app.codecov.io/gh/OWNER/REPO` or `https://coveralls.io/github/OWNER/REPO`.
 
 ## Maintenance-complete card
 
