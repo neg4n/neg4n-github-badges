@@ -1,19 +1,51 @@
 # Badge Data & Shields URL Builders
 
+<!-- promat:spec:badges top
+config|style=flat-square
+npm-downloads|package=@igorklepacki/github-badges|period=year
+github-license|repository=neg4n/neg4n-github-badges
+coverage|repository=neg4n/neg4n-github-badges
+static|label=dependencies|message=0|href="https://www.npmjs.com/package/@igorklepacki/github-badges?activeTab=dependencies"
+-->
+<!-- promat:begin:badges top -->
+
+<a href="https://www.npmjs.com/package/@igorklepacki/github-badges"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/npm/dy/%40igorklepacki/github-badges?style=flat-square&color=f5f5f5&labelColor=e5e5e5" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/npm/dy/%40igorklepacki/github-badges?style=flat-square&color=111111&labelColor=050505" /><img alt="Yearly npm downloads for the @igorklepacki/github-badges library" src="https://img.shields.io/npm/dy/%40igorklepacki/github-badges?style=flat-square&color=111111&labelColor=050505" /></picture></a> <a href="https://github.com/neg4n/neg4n-github-badges/blob/HEAD/LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/license/neg4n/neg4n-github-badges?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=license&logo=github&logoColor=111111" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/license/neg4n/neg4n-github-badges?style=flat-square&color=111111&labelColor=050505&label=license&logo=github&logoColor=f5f5f5" /><img alt="License information for neg4n/neg4n-github-badges" src="https://img.shields.io/github/license/neg4n/neg4n-github-badges?style=flat-square&color=111111&labelColor=050505&label=license&logo=github&logoColor=f5f5f5" /></picture></a> <a href="https://github.com/neg4n/neg4n-github-badges/blob/badges/coverage.json"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/dynamic/json?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=coverage&url=https%3A%2F%2Fraw.githubusercontent.com%2Fneg4n%2Fneg4n-github-badges%2Fbadges%2Fcoverage.json&query=%24.lines&suffix=%25" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/json?style=flat-square&color=111111&labelColor=050505&label=coverage&url=https%3A%2F%2Fraw.githubusercontent.com%2Fneg4n%2Fneg4n-github-badges%2Fbadges%2Fcoverage.json&query=%24.lines&suffix=%25" /><img alt="Test coverage for neg4n/neg4n-github-badges" src="https://img.shields.io/badge/dynamic/json?style=flat-square&color=111111&labelColor=050505&label=coverage&url=https%3A%2F%2Fraw.githubusercontent.com%2Fneg4n%2Fneg4n-github-badges%2Fbadges%2Fcoverage.json&query=%24.lines&suffix=%25" /></picture></a> <a href="https://www.npmjs.com/package/@igorklepacki/github-badges?activeTab=dependencies"><picture><source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/dependencies-0-111111?style=flat-square&color=f5f5f5&labelColor=e5e5e5&label=dependencies&message=0" /><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dependencies-0-111111?style=flat-square&color=111111&labelColor=050505&label=dependencies&message=0" /><img alt="dependencies: 0" src="https://img.shields.io/badge/dependencies-0-111111?style=flat-square&color=111111&labelColor=050505&label=dependencies&message=0" /></picture></a>
+
+<!-- promat:end:badges top -->
+
 Badge Data & Shields URL Builders is a small, typed helper I use across my personal projects to generate themed Shields.io badge assets for Markdown or HTML embeds.
 
+## Installation
 
-## Usage
+<!-- promat:spec:install install
+config|from=package.json
+-->
+<!-- promat:begin:install install -->
 
-Install it with your package manager of choice:
-
-```bash
-pnpm add @igorklepacki/github-badges
-# or
+```sh
 npm install @igorklepacki/github-badges
-# or
+```
+
+<details>
+<summary>pnpm, yarn, bun</summary>
+
+```sh
+pnpm add @igorklepacki/github-badges
+```
+
+```sh
 yarn add @igorklepacki/github-badges
 ```
+
+```sh
+bun add @igorklepacki/github-badges
+```
+
+</details>
+
+<!-- promat:end:install install -->
+
+## Usage
 
 Create a badge by importing one of the builders. Each builder returns a `BadgeAsset` with alt text, href, and dark/light image sources ready to drop into documentation.
 
@@ -141,6 +173,17 @@ To float the card to the right of a README, put `srcDark` and `srcLight` in a `<
 This build wraps a private collection of helpers and exposes only the builders above. If you need additional badge shapes, copy one of the existing variants and tailor it in your project. Each Shields variant is a thin layer over `buildAsset` inside this package.
 
 You can still pass `baseUrl`, `themePresets`, `baseTheme`, `extraQuery`, `logo`, and `style` overrides to the Shields builders to suit custom Shields instances or colour palettes.
+
+## Contributors
+
+<!-- promat:spec:contributors people
+config|repository=neg4n/neg4n-github-badges
+-->
+<!-- promat:begin:contributors people -->
+
+[![Contributors to neg4n/neg4n-github-badges](https://contrib.rocks/image?repo=neg4n%2Fneg4n-github-badges)](https://github.com/neg4n/neg4n-github-badges/graphs/contributors)
+
+<!-- promat:end:contributors people -->
 
 ## License
 
