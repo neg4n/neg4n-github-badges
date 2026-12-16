@@ -1,5 +1,11 @@
 # @igorklepacki/github-badges
 
+## 1.4.1
+
+### Patch Changes
+
+- 2e81903: The README now shows badges for downloads, license, coverage and dependencies, install commands for each package manager, and the contributors.
+
 ## 1.4.0
 
 ### Minor Changes
